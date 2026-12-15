@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17345f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DailyMate">
+<meta name="description" content="Your day, organised. Tasks, weekly timetable, exam countdown, and expense tracker in English & Hindi.">
+<link rel="manifest" href="manifest.json" id="manifestLink">
+<title>DailyMate</title>
+<style>
+:root{--navy:#17345f;--blue:#3978d4;--bg:#f2f6fc;--card:#fff;--ink:#17243a;--muted:#68778d;--line:#e5ebf4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+header{background:linear-gradient(135deg,#17345f,#3978d4);color:white;padding:22px 18px 25px;border-radius:0 0 24px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:620px;margin:auto}
+.brand{font-size:24px;font-weight:800}.tag{font-size:12px;opacity:.85;margin-top:4px}
+.header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+button{border:0;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .12s ease,opacity .15s ease}
+button:active{transform:scale(.98)}
+.lang{background:#ffffff24;color:white;border:1px solid #ffffff55;font-size:13px;padding:9px 12px}
+.install-btn{background:#ffffff;color:var(--navy);font-size:13px;padding:9px 12px;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 8px #0b1b3624}
+main{max-width:620px;margin:auto;padding:16px 15px 90px}
+h1{font-size:23px;margin:8px 0 5px}.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:13px 0;box-shadow:0 4px 15px #1b37600b}
+.progress{font-size:19px;font-weight:800;color:var(--navy);margin-top:8px}
+.primary{background:var(--blue);color:white;width:100%;padding:14px;margin:5px 0;font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}
+.tab{background:#e5edf9;color:#29466f;font-size:12px;padding:11px 4px}
+.tab.active{background:var(--navy);color:white}
+input,select{width:100%;padding:13px;border:1px solid #d8e1ee;border-radius:11px;font-size:15px;margin:6px 0;background:white;color:var(--ink);font-family:inherit}
+.task{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border:0}.task input{width:19px;height:19px;margin:0;flex-shrink:0}.task span{flex:1;overflow-wrap:anywhere}
+.done{text-decoration:line-through;color:#8995a6}.del{background:#fff0f0;color:#c44747;padding:8px 11px;flex-shrink:0}
+.day{font-weight:700;color:var(--navy);margin-bottom:5px}.subject{font-size:14px;color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:20px 5px}
+footer{text-align:center;color:#8390a3;font-size:12px;padding:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:#17243a;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 8px 24px #0b1b3633;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:100;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-backdrop{position:fixed;inset:0;background:#0f1d3366;display:flex;align-items:center;justify-content:center;padding:16px;z-index:90}
+.modal-backdrop[hidden]{display:none}
+.modal{background:#fff;border-radius:20px;max-width:440px;width:100%;padding:20px;box-shadow:0 16px 40px #0f1d3338;border:1px solid var(--line)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.modal-title{font-size:18px;font-weight:800;color:var(--navy)}
+.close-btn{background:#eef3fb;color:var(--navy);padding:7px 11px;border-radius:10px;font-size:14px}
+.step-box{background:#f5f8fd;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;font-size:13px;line-height:1.5}
+.step-box strong{color:var(--navy);display:block;margin-bottom:3px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <div class="brand">📘 DailyMate</div>
+      <div class="tag" id="tagline">Your day, organised.</div>
+    </div>
+    <div class="header-actions">
+      <button class="install-btn" id="installBtn" type="button">📲 <span id="installBtnText">Install</span></button>
+      <button class="lang" id="language" type="button">हिंदी</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="home">
+    <h1 id="welcome">Hello! 👋</h1>
+    <div class="muted" id="subtitle">Make today a productive day.</div>
+    <div class="card">
+      <div id="progressTitle">Today's progress</div>
+      <div class="progress" id="progress">0 / 0 tasks completed</div>
+      <div class="small" id="progressHint">Every small step counts.</div>
+    </div>
+    <button class="primary" id="addHome" type="button">＋ Add a task</button>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-page="home" id="tabHome" type="button">Home</button>
+    <button class="tab" data-page="tasks" id="tabTasks" type="button">Tasks</button>
+    <button class="tab" data-page="timetable" id="tabTime" type="button">Timetable</button>
+    <button class="tab" data-page="exams" id="tabExam" type="button">Exams</button>
+    <button class="tab" data-page="expenses" id="tabExpense" type="button">Money</button>
+  </div>
+
+  <section id="tasks" hidden>
+    <h1 id="tasksTitle">My tasks</h1>
+    <div class="muted" id="tasksSub">Add tasks and tick them off when finished.</div>
+    <div class="card">
+      <input id="taskInput" placeholder="e.g. Complete Maths homework">
+      <button class="primary" id="addTask" type="button">＋ Add task</button>
+    </div>
+    <div class="card" id="taskList"></div>
+  </section>
+
+  <section id="timetable" hidden>
+    <h1 id="timeTitle">Weekly timetable</h1>
+    <div class="muted" id="timeSub">A simple sample schedule.</div>
+    <div id="days"></div>
+  </section>
+
+  <section id="exams" hidden>
+    <h1 id="examTitle">Exam countdown</h1>
+    <div class="muted" id="examSub">Save your exam date to see how many days remain.</div>
+    <div class="card">
+      <input id="examName" placeholder="Exam name">
+      <input id="examDate" type="date">
+      <button class="primary" id="saveExam" type="button">Save exam</button>
+    </div>
+    <div class="card" id="examResult"><div class="empty">No exam saved yet.</div></div>
+  </section>
+
+  <section id="expenses" hidden>
+    <h1 id="expenseTitle">Expense tracker</h1>
+    <div class="muted" id="expenseSub">Track money coming in and going out.</div>
+    <div class="card">
+      <div class="small" id="balanceLabel">Current balance</div>
+      <div class="progress" id="balance">₹0.00</div>
+      <div class="small" id="totals">Income ₹0 · Expenses ₹0</div>
+    </div>
+    <div class="card">
+      <select id="entryType">
+        <option value="expense" id="optExpense">Expense</option>
+        <option value="income" id="optIncome">Income</option>
+      </select>
+      <input id="entryName" placeholder="e.g. Bus fare">
+      <input id="entryAmount" type="number" min="0.01" step="0.01" placeholder="Amount in ₹">
+      <button class="primary" id="addEntry" type="button">＋ Add record</button>
+    </div>
+    <div class="card">
+      <div class="day" id="historyTitle">Recent records</div>
+      <div id="entryList"></div>
+    </div>
+  </section>
+
+  <footer>DailyMate · Made for everyday progress ❤️</footer>
+</main>
+
+<div class="modal-backdrop" id="installModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-head">
+      <div class="modal-title" id="installModalTitle">Install DailyMate</div>
+      <button class="close-btn" id="closeInstallModal" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="muted" id="installModalDesc">Add DailyMate to your home screen for quick app-like access.</div>
+    <div class="step-box">
+      <strong id="androidTitle">Android (Chrome)</strong>
+      <span id="androidSteps">Tap the ⋮ menu in the top-right corner, then tap "Install app" or "Add to Home screen".</span>
+    </div>
+    <div class="step-box">
+      <strong id="iosTitle">iPhone / iPad (Safari)</strong>
+      <span id="iosSteps">Tap the Share button at the bottom, then scroll down and tap "Add to Home Screen".</span>
+    </div>
+    <button class="primary" id="nativeInstallBtn" type="button" hidden>Install Now</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function storageGet(key,fallback){
+  try{
+    const raw=localStorage.getItem(key);
+    return raw===null?fallback:raw;
+  }catch(e){return fallback;}
+}
+function storageSet(key,val){
+  try{localStorage.setItem(key,val);}catch(e){}
+}
+function safeParse(key,fallback){
+  try{
+    const raw=storageGet(key,null);
+    return raw?JSON.parse(raw):fallback;
+  }catch(e){return fallback;}
+}
+
+let toastTimer=null;
+function showToast(msg){
+  const el=$('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+// Generate an inline PNG app icon for iOS home screen & fallback manifest
+function createAppIcon(size){
+  try{
+    const c=document.createElement('canvas');
+    c.width=size;c.height=size;
+    const ctx=c.getContext('2d');
+    const g=ctx.createLinearGradient(0,0,size,size);
+    g.addColorStop(0,'#17345f');
+    g.addColorStop(1,'#3978d4');
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,size,size);
+    ctx.fillStyle='#ffffff';
+    ctx.font=`bold ${Math.round(size*0.48)}px Arial, sans-serif`;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText('D',size/2,size/2+size*0.03);
+    return c.toDataURL('image/png');
+  }catch(e){return '';}
+}
+
+(function setupIconsAndPWA(){
+  const icon192=createAppIcon(192);
+  if(icon192){
+    const appleIcon=document.createElement('link');
+    appleIcon.rel='apple-touch-icon';
+    appleIcon.href=icon192;
+    document.head.appendChild(appleIcon);
+  }
+  // Register Service Worker when hosted over HTTP/HTTPS
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+})();
+
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  $('nativeInstallBtn').hidden=false;
+});
+window.addEventListener('appinstalled',()=>{
+  deferredPrompt=null;
+  $('nativeInstallBtn').hidden=true;
+  $('installBtn').hidden=true;
+  showToast(hi?'DailyMate इंस्टॉल हो गया!':'DailyMate installed!');
+});
+
+let hi=storageGet('dm_lang','en')==='hi';
+let tasks=safeParse('dm_tasks',[]);
+let exam=safeParse('dm_exam',null);
+let entries=safeParse('dm_entries',[]);
+let page='home';
+
+const words={
+  en:{
+    tag:'Your day, organised.',welcome:'Hello! 👋',subtitle:'Make today a productive day.',
+    pt:"Today's progress",ph:'Every small step counts.',add:'＋ Add a task',
+    home:'Home',tasks:'Tasks',time:'Timetable',exams:'Exams',money:'Money',
+    tt:'My tasks',ts:'Add tasks and tick them off when finished.',
+    placeholder:'e.g. Complete Maths homework',save:'Save exam',
+    et:'Exam countdown',es:'Save your exam date to see how many days remain.',
+    empty:'No tasks yet. Add your first task!',noexam:'No exam saved yet.',
+    days:'days left',passed:'This exam date has passed.',
+    sample:'A simple sample schedule.',
+    week:[
+      ['Monday','Maths · English · Science'],
+      ['Tuesday','Hindi · Social Studies · Maths'],
+      ['Wednesday','Science · English · Computer'],
+      ['Thursday','Maths · Hindi · Social Studies'],
+      ['Friday','English · Science · Maths'],
+      ['Saturday','Revision · Projects']
+    ],
+    timetable:'Weekly timetable',done:'tasks completed',
+    expenseTitle:'Expense tracker',expenseSub:'Track money coming in and going out.',
+    balanceLabel:'Current balance',income:'Income',expense:'Expenses',
+    optExpense:'Expense',optIncome:'Income',
+    history:'Recent records',entry:'e.g. Bus fare',amount:'Amount in ₹',
+    noRecords:'No records yet. Add your first record!',
+    installBtn:'Install',installTitle:'Install DailyMate',
+    installDesc:'Add DailyMate to your home screen for quick app-like access.',
+    androidTitle:'Android (Chrome)',
+    androidSteps:'Tap the ⋮ menu in the top-right corner, then tap "Install app" or "Add to Home screen".',
+    iosTitle:'iPhone / iPad (Safari)',
+    iosSteps:'Tap the Share button at the bottom, then scroll down and tap "Add to Home Screen".',
+    installNow:'Install Now',
+    errEntry:'Enter a name and an amount greater than zero.',
+    errExam:'Please enter an exam name and date.',
+    savedExam:'Exam saved!'
+  },
+  hi:{
+    tag:'आपका दिन, व्यवस्थित।',welcome:'नमस्ते! 👋',subtitle:'आज का दिन अच्छा बनाएं।',
+    pt:'आज की प्रगति',ph:'हर छोटा कदम मायने रखता है।',add:'＋ नया काम जोड़ें',
+    home:'होम',tasks:'काम',time:'समय-सारणी',exams:'परीक्षा',money:'पैसे',
+    tt:'मेरे काम',ts:'काम जोड़ें और पूरा होने पर टिक करें।',
+    placeholder:'जैसे: गणित का होमवर्क पूरा करें',save:'परीक्षा सेव करें',
+    et:'परीक्षा काउंटडाउन',es:'बचे हुए दिन देखने के लिए परीक्षा की तारीख सेव करें।',
+    empty:'अभी कोई काम नहीं है। पहला काम जोड़ें!',noexam:'अभी कोई परीक्षा सेव नहीं है।',
+    days:'दिन बाकी',passed:'परीक्षा की तारीख बीत चुकी है।',
+    sample:'एक सरल नमूना समय-सारणी।',
+    week:[
+      ['सोमवार','गणित · अंग्रेज़ी · विज्ञान'],
+      ['मंगलवार','हिंदी · सामाजिक विज्ञान · गणित'],
+      ['बुधवार','विज्ञान · अंग्रेज़ी · कंप्यूटर'],
+      ['गुरुवार','गणित · हिंदी · सामाजिक विज्ञान'],
+      ['शुक्रवार','अंग्रेज़ी · विज्ञान · गणित'],
+      ['शनिवार','दोहराई · प्रोजेक्ट']
+    ],
+    timetable:'साप्ताहिक समय-सारणी',done:'काम पूरे',
+    expenseTitle:'खर्च का हिसाब',expenseSub:'आने और खर्च होने वाले पैसों का रिकॉर्ड रखें।',
+    balanceLabel:'मौजूदा बैलेंस',income:'आय',expense:'खर्च',
+    optExpense:'खर्च',optIncome:'आय',
+    history:'हाल के रिकॉर्ड',entry:'जैसे: बस का किराया',amount:'राशि ₹ में',
+    noRecords:'अभी कोई रिकॉर्ड नहीं है। पहला रिकॉर्ड जोड़ें!',
+    installBtn:'इंस्टॉल',installTitle:'DailyMate इंस्टॉल करें',
+    installDesc:'ऐप की तरह इस्तेमाल करने के लिए DailyMate को होम स्क्रीन पर जोड़ें।',
+    androidTitle:'Android (Chrome)',
+    androidSteps:'ऊपर दाएँ कोने में ⋮ मेनू पर टैप करें, फिर "Install app" या "Add to Home screen" चुनें।',
+    iosTitle:'iPhone / iPad (Safari)',
+    iosSteps:'नीचे Share बटन पर टैप करें, फिर नीचे स्क्रॉल करके "Add to Home Screen" चुनें।',
+    installNow:'अभी इंस्टॉल करें',
+    errEntry:'नाम और शून्य से अधिक सही राशि भरें।',
+    errExam:'परीक्षा का नाम और तारीख भरें।',
+    savedExam:'परीक्षा सेव हो गई!'
+  }
+};
+
+function save(){storageSet('dm_tasks',JSON.stringify(tasks));}
+
+function renderTasks(){
+  const list=$('taskList');list.innerHTML='';
+  const w=words[hi?'hi':'en'];
+  if(!tasks.length){list.innerHTML='<div class="empty">'+w.empty+'</div>';}
+  tasks.forEach((t,i)=>{
+    let row=document.createElement('div');row.className='task';
+    let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.done;
+    cb.onchange=()=>{tasks[i].done=cb.checked;save();render();};
+    let label=document.createElement('span');label.textContent=t.name;if(t.done)label.className='done';
+    let del=document.createElement('button');del.className='del';del.type='button';del.textContent='✕';
+    del.setAttribute('aria-label','Delete task');
+    del.onclick=()=>{tasks.splice(i,1);save();render();};
+    row.append(cb,label,del);list.append(row);
+  });
+  let done=tasks.filter(t=>t.done).length;
+  $('progress').textContent=`${done} / ${tasks.length} ${w.done}`;
+}
+
+function add(){
+  let val=$('taskInput').value.trim();
+  if(!val)return;
+  tasks.unshift({name:val,done:false});
+  $('taskInput').value='';
+  save();render();
+}
+
+function render(){
+  let w=words[hi?'hi':'en'];
+  $('tagline').textContent=w.tag;$('language').textContent=hi?'English':'हिंदी';
+  $('welcome').textContent=w.welcome;$('subtitle').textContent=w.subtitle;
+  $('progressTitle').textContent=w.pt;$('progressHint').textContent=w.ph;
+  $('addHome').textContent=w.add;$('tabHome').textContent=w.home;
+  $('tabTasks').textContent=w.tasks;$('tabTime').textContent=w.time;
+  $('tabExam').textContent=w.exams;$('tabExpense').textContent=w.money;
+  $('expenseTitle').textContent=w.expenseTitle;$('expenseSub').textContent=w.expenseSub;
+  $('balanceLabel').textContent=w.balanceLabel;$('historyTitle').textContent=w.history;
+  $('entryName').placeholder=w.entry;$('entryAmount').placeholder=w.amount;
+  $('optExpense').textContent=w.optExpense;$('optIncome').textContent=w.optIncome;
+  $('tasksTitle').textContent=w.tt;$('tasksSub').textContent=w.ts;$('taskInput').placeholder=w.placeholder;
+  $('timeTitle').textContent=w.timetable;$('timeSub').textContent=w.sample;
+  $('examTitle').textContent=w.et;$('examSub').textContent=w.es;$('saveExam').textContent=w.save;
+  $('installBtnText').textContent=w.installBtn;$('installModalTitle').textContent=w.installTitle;
+  $('installModalDesc').textContent=w.installDesc;$('androidTitle').textContent=w.androidTitle;
+  $('androidSteps').textContent=w.androidSteps;$('iosTitle').textContent=w.iosTitle;
+  $('iosSteps').textContent=w.iosSteps;$('nativeInstallBtn').textContent=w.installNow;
+
+  renderTasks();
+
+  let income=entries.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0);
+  let expense=entries.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
+  $('balance').textContent='₹'+(income-expense).toFixed(2);
+  $('totals').textContent=w.income+' ₹'+income.toFixed(2)+' · '+w.expense+' ₹'+expense.toFixed(2);
+  $('entryList').innerHTML='';
+  if(!entries.length){$('entryList').innerHTML='<div class="empty">'+w.noRecords+'</div>';}
+  entries.forEach((entry,i)=>{
+    let r=document.createElement('div');r.className='task';
+    let label=document.createElement('span');
+    label.textContent=entry.name+' · '+(entry.type==='income'?'+':'−')+'₹'+entry.amount.toFixed(2);
+    label.style.color=entry.type==='income'?'#21845a':'#b84b4b';
+    let del=document.createElement('button');del.className='del';del.type='button';del.textContent='✕';
+    del.setAttribute('aria-label','Delete record');
+    del.onclick=()=>{entries.splice(i,1);storageSet('dm_entries',JSON.stringify(entries));render();};
+    r.append(label,del);$('entryList').append(r);
+  });
+
+  $('days').innerHTML='';
+  w.week.forEach(d=>{
+    let c=document.createElement('div');c.className='card';
+    c.innerHTML='<div class="day"></div><div class="subject"></div>';
+    c.querySelector('.day').textContent=d[0];
+    c.querySelector('.subject').textContent=d[1];
+    $('days').append(c);
+  });
+
+  $('examResult').innerHTML='';
+  if(!exam){$('examResult').innerHTML='<div class="empty">'+w.noexam+'</div>';}
+  else{
+    let dt=new Date(exam.date+'T00:00:00');
+    let today=new Date();today.setHours(0,0,0,0);
+    let n=Math.ceil((dt-today)/86400000);
+    let c=document.createElement('div');
+    c.innerHTML='<div class="day"></div><div class="progress"></div>';
+    c.querySelector('.day').textContent=exam.name;
+    c.querySelector('.progress').textContent=n>=0?`${n} ${w.days}`:w.passed;
+    $('examResult').append(c);
+  }
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+}
+
+function go(p){
+  page=p;
+  ['home','tasks','timetable','exams','expenses'].forEach(id=>$(id).hidden=id!==p);
+  render();
+}
+
+$('addEntry').onclick=()=>{
+  let name=$('entryName').value.trim(),amount=Number($('entryAmount').value),type=$('entryType').value;
+  if(!name||!Number.isFinite(amount)||amount<=0){
+    showToast(words[hi?'hi':'en'].errEntry);return;
+  }
+  entries.unshift({name,amount,type});
+  storageSet('dm_entries',JSON.stringify(entries));
+  $('entryName').value='';$('entryAmount').value='';
+  render();
+};
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.page));
+$('addHome').onclick=()=>go('tasks');
+$('addTask').onclick=add;
+$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')add();});
+$('language').onclick=()=>{hi=!hi;storageSet('dm_lang',hi?'hi':'en');render();};
+$('saveExam').onclick=()=>{
+  let name=$('examName').value.trim(),date=$('examDate').value;
+  if(!name||!date){showToast(words[hi?'hi':'en'].errExam);return;}
+  exam={name,date};
+  storageSet('dm_exam',JSON.stringify(exam));
+  render();
+  showToast(words[hi?'hi':'en'].savedExam);
+};
+
+$('installBtn').onclick=async()=>{
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const {outcome}=await deferredPrompt.userChoice;
+    if(outcome==='accepted'){deferredPrompt=null;}
+  }else{
+    $('installModal').hidden=false;
+  }
+};
+$('nativeInstallBtn').onclick=async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  $('installModal').hidden=true;
+};
+$('closeInstallModal').onclick=()=>{$('installModal').hidden=true;};
+$('installModal').onclick=e=>{if(e.target===$('installModal'))$('installModal').hidden=true;};
+
+if(exam){$('examName').value=exam.name;$('examDate').value=exam.date;}
+go('home');
+</script>
+</body>
+</html>
